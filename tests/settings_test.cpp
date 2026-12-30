@@ -69,6 +69,20 @@ namespace {
     }
   }
 
+  void testPopupOpacity() {
+    Fixture fixture;
+    luciole::ConfigService service(fixture.paths());
+    TEST_CHECK(service.reload() && service.settings().browser.popupOpacity == 1.0);
+    fixture.write("config.toml", "[browser]\nbackground_opacity = 0.4\n");
+    TEST_CHECK(service.reload() && service.settings().browser.popupOpacity == 1.0);
+    const std::array edit{luciole::OverrideEdit{luciole::BrowserPreference::PopupOpacity, 0.6}};
+    TEST_CHECK(service.saveOverrides(edit) == luciole::AtomicWriteState::Durable);
+    TEST_CHECK(service.reload() && service.settings().browser.popupOpacity == 0.6);
+    TEST_CHECK(service.settings().browser.backgroundOpacity == 0.4);
+    fixture.write("config.toml", "[browser]\npopup_opacity = 1.5\n");
+    TEST_CHECK(!service.reload());
+  }
+
   void testCornerRadiusScale() {
     Fixture fixture;
     luciole::ConfigService service(fixture.paths());
@@ -2186,6 +2200,7 @@ namespace {
 int main() {
   try {
     testBackgroundOpacity();
+    testPopupOpacity();
     testCornerRadiusScale();
     testTerminalCommand();
     testSchemaAndDiagnostics();

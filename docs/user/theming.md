@@ -1,6 +1,6 @@
 # Theming
 
-Change the color scheme, background opacity and corner roundness in **Settings → Appearance → Theme**. Changes apply to open windows immediately. Menus and dialogs stay opaque when you lower the window's background opacity.
+Change the color scheme, opacity and corner roundness in **Settings → Appearance → Theme**. Changes apply to open windows immediately. **Background Opacity** covers the window; menus and dialogs stay opaque unless you also lower **Menu and Dialog Opacity**. Blur behind them comes from the compositor, which may need its popup blur option turned on.
 
 ## Choose a color scheme
 

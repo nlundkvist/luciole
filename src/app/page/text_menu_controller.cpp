@@ -133,7 +133,9 @@ void TextMenuController::open(Input& field, InputDispatcher& input, float x, flo
       ui::scrollView({.viewportPaddingH = 0.0F, .viewportPaddingV = 0.0F, .fillWidth = true, .flexGrow = 1.0F});
   scroll->content()->addChild(std::move(menu));
   m_root = ui::column(
-      {.fill = colorSpecFromRole(ColorRole::SurfaceContainerHigh), .styleRadius = Style::radiusLg}, std::move(scroll)
+      {.fill = colorSpecFromRole(ColorRole::SurfaceContainerHigh, static_cast<float>(m_page.settings().popupOpacity)),
+       .styleRadius = Style::radiusLg},
+      std::move(scroll)
   );
   m_root->setAnimationManager(&m_animations);
 

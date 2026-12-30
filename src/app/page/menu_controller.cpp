@@ -947,7 +947,7 @@ void MenuController::showContextMenu(
   scrolling->content()->addChild(std::move(menu));
   auto root = ui::column(
       {.align = FlexAlign::Stretch,
-       .fill = colorSpecFromRole(ColorRole::SurfaceContainerHigh),
+       .fill = colorSpecFromRole(ColorRole::SurfaceContainerHigh, static_cast<float>(m_page.settings().popupOpacity)),
        .styleRadius = Style::radiusLg},
       std::move(scrolling)
   );

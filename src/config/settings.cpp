@@ -449,6 +449,10 @@ namespace {
           {0.0, 1.0, "expected a number from 0 to 1"}
       ),
       describe(
+          P::PopupOpacity, "popup_opacity", [](S& s) -> auto& { return s.popupOpacity; },
+          {0.0, 1.0, "expected a number from 0 to 1"}
+      ),
+      describe(
           P::CornerRadiusScale, "corner_radius_scale", [](S& s) -> auto& { return s.cornerRadiusScale; },
           {0.0, 2.0, "expected a number from 0 to 2"}
       ),

@@ -2640,6 +2640,9 @@ void BrowserPage::applySettings(const luciole::BrowserSettings& settings, bool f
   if (m_body && (force || before.backgroundOpacity != settings.backgroundOpacity)) {
     m_body->setFill(colorSpecFromRole(ColorRole::Surface, static_cast<float>(settings.backgroundOpacity)));
   }
+  if (m_settingsController.open() && before.popupOpacity != settings.popupOpacity) {
+    m_activePopup.root()->setFill(colorSpecFromRole(ColorRole::Surface, static_cast<float>(settings.popupOpacity)));
+  }
   if (force || before.folderSizeLimit != settings.folderSizeLimit) {
     m_browser.setFolderSizeLimit(luciole::folderSizeItemLimit(settings.folderSizeLimit));
     for (const auto& column : m_miller.columns()) {
@@ -4051,6 +4054,10 @@ void BrowserPage::openPopup(
   m_menuController.setMenu(menu);
   syncPolling();
   m_popupDismiss = dismiss;
+  // Menus fill themselves.
+  if (menu == nullptr) {
+    content->setFill(colorSpecFromRole(ColorRole::Surface, static_cast<float>(m_savedSettings.popupOpacity)));
+  }
   m_activePopup.open(std::move(scene), content);
   m_popupSurface = std::make_unique<PopupSurface>(m_connection);
   m_popupSurface->setRenderContext(&m_renderer);

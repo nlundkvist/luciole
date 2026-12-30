@@ -59,6 +59,7 @@ namespace luciole {
     bool showFolderInTitle = true; // Browser windows title themselves after the shown folder.
     ColorScheme colorScheme = ColorScheme::Auto;
     double backgroundOpacity = 1.0; // 0 (clear) to 1 (opaque) for the window background.
+    double popupOpacity = 1.0;      // The same for menus and dialogs.
     double cornerRadiusScale = 1.0; // 0 (square) to 2; 1 is the default rounding.
     BrowsePresentation presentation;
     int gridIconSize = kDefaultGridIconSize;
@@ -147,6 +148,7 @@ namespace luciole {
     ShowFolderInTitle,
     ColorScheme,
     BackgroundOpacity,
+    PopupOpacity,
     CornerRadiusScale,
     SortBy,
     SortDescending,
@@ -317,6 +319,7 @@ namespace luciole {
     static constexpr PreferenceKey<bool> ShowFolderInTitle{Id::ShowFolderInTitle};
     static constexpr PreferenceKey<luciole::ColorScheme> ColorScheme{Id::ColorScheme};
     static constexpr PreferenceKey<double> BackgroundOpacity{Id::BackgroundOpacity};
+    static constexpr PreferenceKey<double> PopupOpacity{Id::PopupOpacity};
     static constexpr PreferenceKey<double> CornerRadiusScale{Id::CornerRadiusScale};
     static constexpr PreferenceKey<luciole::SortField> SortBy{Id::SortBy};
     static constexpr PreferenceKey<bool> SortDescending{Id::SortDescending};

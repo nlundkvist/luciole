@@ -14,7 +14,8 @@ class Node;
 
 namespace luciole {
 
-  // Centered dialog root: Surface fill, 1px OutlineVariant border, radiusLg, spaceMd padding and gap.
+  // Centered dialog root: Surface fill, 1px OutlineVariant border, radiusLg, spaceMd padding and gap. The page
+  // applies popup_opacity to the fill when it opens the dialog.
   void applyDialogStyle(Flex& root);
 
   // Primary glyph, title (fontSizeTitle, SemiBold, one line), optional actions before the Ghost close button;

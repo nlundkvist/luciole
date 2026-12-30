@@ -2127,8 +2127,8 @@
       "label": "New Folder Button"
     },
     "opacity": {
-      "hint": "Menus and dialogs stay opaque",
-      "label": "Background Opacity"
+      "label": "Background Opacity",
+      "window-hint": "Menus and dialogs have their own opacity"
     },
     "open-items": {
       "double-click": "Double Click",
@@ -2160,6 +2160,10 @@
     },
     "picker-sort": {
       "hint": "Kept apart from the browser's sorting"
+    },
+    "popup-opacity": {
+      "hint": "Text stays easier to read if the compositor blurs popups",
+      "label": "Menu and Dialog Opacity"
     },
     "preview-width": {
       "hint": "Width of the side preview",

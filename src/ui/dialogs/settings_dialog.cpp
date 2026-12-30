@@ -295,7 +295,12 @@ void SettingsDialog::addAppearancePage(bool compositorSupportsSSD) {
        {i18n::tr("settings.color-scheme.light"), luciole::ColorScheme::Light}},
       i18n::tr("settings.color-scheme.hint")
   );
-  addFraction(P::BackgroundOpacity, i18n::tr("settings.opacity.label"), 1.0, 0.01, i18n::tr("settings.opacity.hint"));
+  addFraction(
+      P::BackgroundOpacity, i18n::tr("settings.opacity.label"), 1.0, 0.01, i18n::tr("settings.opacity.window-hint")
+  );
+  addFraction(
+      P::PopupOpacity, i18n::tr("settings.popup-opacity.label"), 1.0, 0.01, i18n::tr("settings.popup-opacity.hint")
+  );
   addFraction(
       P::CornerRadiusScale, i18n::tr("settings.corner-radius.label"), 2.0, 0.05,
       i18n::tr("settings.corner-radius.hint"),
