@@ -24,6 +24,8 @@
 // Set by SIGHUP, SIGINT, SIGTERM and Ctrl+Q; every window closes and the main loop stops once it is non-zero.
 extern volatile std::sig_atomic_t g_stopRequested;
 
+class WindowBackdrop;
+
 class WorkspaceApplication {
   static constexpr std::size_t pageLimit = 64;
   struct TabBar {
@@ -40,8 +42,10 @@ class WorkspaceApplication {
     luciole::WindowSurface surface;
     std::string pendingActivationToken;
     std::unique_ptr<Node> root;
-    // The root paints the one window background behind every area, so no seam or corner shows through.
+    // The root paints the one window background behind every area, so no seam or corner shows through. A translucent
+    // background instead comes from `backdrop`, which leaves the content plane to the panes.
     Flex* background = nullptr;
+    WindowBackdrop* backdrop = nullptr;
     double backgroundOpacity = -1.0;
     std::unique_ptr<Node> toolbar;
     Node* toolbarNode = nullptr;

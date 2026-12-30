@@ -32,6 +32,7 @@
 #include "ui/controls/permission_editor.h"
 #include "ui/controls/scroll_view.h"
 #include "ui/controls/tooltip_presenter.h"
+#include "ui/controls/window_backdrop.h"
 #include "ui/palette.h"
 #include "ui/style.h"
 #include "util/string_utils.h"
@@ -2355,6 +2356,9 @@ void WorkspaceApplication::prepare(Host& host, bool layout) {
     host.root->setAnimationManager(&m_animations);
     host.surface.setSceneRoot(host.root.get());
     host.dispatcher.setSceneRoot(host.root.get());
+    auto windowBackdrop = std::make_unique<WindowBackdrop>();
+    host.backdrop = windowBackdrop.get();
+    host.root->addChild(std::move(windowBackdrop));
     auto tooltip = std::make_unique<TooltipPresenter>([&host] { host.surface.requestUpdateOnly(); });
     host.tooltip = tooltip.get();
     host.root->addChild(std::move(tooltip));
@@ -2423,9 +2427,14 @@ void WorkspaceApplication::prepare(Host& host, bool layout) {
   }
   if (host.backgroundOpacity != m_defaults.backgroundOpacity) {
     host.backgroundOpacity = m_defaults.backgroundOpacity;
-    host.background->setFill(
-        colorSpecFromRole(ColorRole::SurfaceContainerLow, static_cast<float>(host.backgroundOpacity))
-    );
+    const bool translucent = host.backgroundOpacity < 1.0;
+    if (translucent) {
+      host.background->clearFill();
+    } else {
+      host.background->setFill(colorSpecFromRole(ColorRole::SurfaceContainerLow));
+    }
+    host.backdrop->setVisible(translucent);
+    host.backdrop->setFillOpacity(static_cast<float>(host.backgroundOpacity));
   }
   if (host.pendingFooter) {
     host.root->addChild(std::move(host.pendingFooter));
@@ -2484,12 +2493,21 @@ void WorkspaceApplication::prepare(Host& host, bool layout) {
   }
   host.toolbarNode->setVisible(!active.overlay());
   active.sidebar()->setVisible(!active.overlay());
+  // Under a translucent background the panes and the backdrop meet edge to edge instead of overlapping, so an edge
+  // between device pixels would show as a faint line.
+  const auto snap = [scale = host.surface.effectiveBufferScale(),
+                     translucent = host.backgroundOpacity < 1.0](float at) {
+    return translucent && scale > 0.0F ? std::round(at * scale) / scale : at;
+  };
   if (active.overlay()) {
     host.divider->setVisible(false);
     host.activePaneBar->setVisible(false);
     host.previewDivider->setVisible(false);
     active.setPreviewBounds(std::nullopt);
-    active.prepare({0, stripHeight, width, height - stripHeight - footer}, true, false);
+    const float planeTop = snap(stripHeight);
+    const LayoutRect plane{0, planeTop, width, snap(height - footer) - planeTop};
+    host.backdrop->layout(width, height, plane, false);
+    active.prepare(plane, true, false);
     layoutBars(host, renderer, window);
     syncTooltip(host);
     return;
@@ -2497,13 +2515,18 @@ void WorkspaceApplication::prepare(Host& host, bool layout) {
   host.toolbarNode->arrange(renderer, {0, stripHeight, width, kNavigationToolbarHeight});
   // Chrome (tabs, toolbar, sidebar) wraps one flush content plane: panes and the docked preview touch, separated
   // only by 1px lines; the plane's top-left corner is rounded where it meets the sidebar.
-  const float top = stripHeight + kNavigationToolbarHeight;
-  const float bodyHeight = std::max(1.0F, height - top - footer);
+  const float top = snap(stripHeight + kNavigationToolbarHeight);
+  const float bodyHeight = std::max(1.0F, snap(height - footer) - top);
   active.prepareSidebar(width);
   const float sidebar = active.sidebarWidth();
   active.arrangeSidebar(renderer, top, bodyHeight);
-  const float left = sidebar;
+  const float left = snap(sidebar);
   const float right = width;
+  // The same goes for the antialiased corner, which only separates chrome and panes of different colors.
+  const Color chrome = colorForRole(ColorRole::SurfaceContainerLow), pane = colorForRole(ColorRole::Surface);
+  const bool flat = host.backgroundOpacity < 1.0 && chrome == pane;
+  const bool roundCorner = left > 0 && !flat;
+  host.backdrop->layout(width, height, {left, top, right - left, bodyHeight}, roundCorner);
   const bool split = visible.size() == 2;
   const float previewBudget = right - left - kMinimumPaneWidth * (split ? 2.0F : 1.0F);
   const float previewWidth = active.previewVisible() && previewBudget >= kMinimumPreviewWidth
@@ -2550,7 +2573,7 @@ void WorkspaceApplication::prepare(Host& host, bool layout) {
       host.activePaneBar->arrange(renderer, {bounds.x + radius, top, std::max(0.0F, bounds.width - radius * 2), 2});
     }
     m_pages.at(tab)->prepare(
-        bounds, tab == window.active, index == 0 && left > 0, host.paneTabs && host.bars[index].scroll
+        bounds, tab == window.active, index == 0 && roundCorner, host.paneTabs && host.bars[index].scroll
     );
   }
   layoutBars(host, renderer, window);
